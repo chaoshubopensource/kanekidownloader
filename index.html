@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kaneki Downloader</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Inter:wght@300;400;500&display=swap');
+
+  :root {
+    --bg:       #0a0a0f;
+    --surface:  #111118;
+    --card:     #16161f;
+    --border:   #222230;
+    --accent:   #c0392b;
+    --accent2:  #922b21;
+    --text:     #e8e8f0;
+    --muted:    #6b6b80;
+    --locked:   #2a2a38;
+    --locked-t: #44445a;
+    --yt:       #ff0000;
+    --pin:      #bd1818;
+    --tiktok:   #69c9d0;
+    --pinterest:#e60023;
+    --radius:   14px;
+    --glow:     0 0 24px rgba(192,57,43,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 60px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 40px;
+  }
+
+  .logo-wrap {
+    position: relative;
+    width: 90px;
+    height: 90px;
+  }
+
+  .logo-wrap img {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    box-shadow: var(--glow);
+    filter: grayscale(20%) contrast(1.1);
+  }
+
+  .logo-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent2);
+    opacity: 0.5;
+    animation: spin 8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #e8e8f0 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .tagline {
+    font-size: 0.82rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  /* ── PLATFORM SELECTOR ── */
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .platforms {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .platform-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    user-select: none;
+  }
+
+  .platform-btn.active {
+    border-color: var(--accent);
+    background: rgba(192,57,43,0.08);
+    box-shadow: 0 0 12px rgba(192,57,43,0.15);
+  }
+
+  .platform-btn.locked {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .platform-btn .icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .platform-btn .plabel {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .platform-btn.active .plabel { color: var(--text); }
+
+  .lock-badge {
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    font-size: 0.6rem;
+    background: var(--locked);
+    color: var(--locked-t);
+    padding: 2px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .unlock-badge {
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    font-size: 0.6rem;
+    background: rgba(192,57,43,0.2);
+    color: var(--accent);
+    padding: 2px 5px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ── INPUT ── */
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .url-input {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.9rem;
+    padding: 13px 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .url-input::placeholder { color: var(--muted); }
+  .url-input:focus { border-color: var(--accent); }
+
+  .btn-download {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-download:hover { background: var(--pin); box-shadow: var(--glow); }
+  .btn-download:active { transform: scale(0.98); }
+  .btn-download:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* ── PROGRESS ── */
+  #progress-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .progress-bar-bg {
+    background: var(--surface);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 100px;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  #status-msg {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    min-height: 1.2em;
+  }
+
+  /* ── ERROR / SUCCESS ── */
+  #alert-box {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    border: 1px solid;
+  }
+
+  #alert-box.error   { background: rgba(192,57,43,0.12); border-color: var(--accent); color: #e57373; }
+  #alert-box.success { background: rgba(39,174,96,0.10); border-color: #27ae60; color: #6fcf97; }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 36px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  footer span { color: var(--accent); }
+
+  /* ── SVG logos ── */
+  svg { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <img src="kaneki.png" alt="Kaneki" id="logo-img" />
+    <div class="logo-ring"></div>
+  </div>
+  <h1>KANEKI DOWNLOADER</h1>
+  <p class="tagline">baixe. consuma. desapareça.</p>
+</header>
+
+<div class="card">
+  <p class="section-label">selecionar plataforma</p>
+
+  <div class="platforms">
+
+    <!-- YouTube — DESBLOQUEADO -->
+    <button class="platform-btn active" id="btn-yt" onclick="selectPlatform('yt', this)">
+      <span class="unlock-badge">ativo</span>
+      <div class="icon">
+        <svg width="36" height="26" viewBox="0 0 36 26" fill="none">
+          <rect width="36" height="26" rx="6" fill="#FF0000"/>
+          <polygon points="14,7 27,13 14,19" fill="white"/>
+        </svg>
+      </div>
+      <span class="plabel">YouTube</span>
+    </button>
+
+    <!-- TikTok — BLOQUEADO -->
+    <button class="platform-btn locked" id="btn-tiktok" disabled>
+      <span class="lock-badge">em breve</span>
+      <div class="icon">
+        <svg width="30" height="34" viewBox="0 0 30 34" fill="none">
+          <path d="M21.5 0C22 5 25 8 30 9v5c-2.8-.2-5.4-1.2-7.5-2.9V22a11 11 0 1 1-8-10.6v5.4A5.5 5.5 0 1 0 20 22V0h1.5z" fill="white" opacity="0.85"/>
+          <path d="M22 0C22.5 5 25.5 8 30 9v3c-2.5-.2-4.8-1-6.8-2.4V22a9.5 9.5 0 1 1-7-9.1v3.3A6 6 0 1 0 21.5 22V0H22z" fill="#69C9D0" opacity="0.5"/>
+        </svg>
+      </div>
+      <span class="plabel">TikTok</span>
+    </button>
+
+    <!-- Pinterest — BLOQUEADO -->
+    <button class="platform-btn locked" id="btn-pinterest" disabled>
+      <span class="lock-badge">em breve</span>
+      <div class="icon">
+        <svg width="30" height="38" viewBox="0 0 30 38" fill="none">
+          <circle cx="15" cy="14" r="14" fill="#E60023"/>
+          <path d="M15 3C8.4 3 3 8.4 3 15c0 5.1 3 9.5 7.3 11.6-.1-1-.2-2.5.1-3.6.3-1 1.8-7.7 1.8-7.7s-.5-.9-.5-2.3c0-2.2 1.3-3.8 2.8-3.8 1.3 0 1.9 1 1.9 2.2 0 1.3-.8 3.3-1.3 5.1-.4 1.5.7 2.8 2.2 2.8 2.7 0 4.5-3.5 4.5-7.6 0-3.2-2.1-5.5-5.9-5.5-4.3 0-7 3.2-7 6.8 0 1.2.4 2.1.9 2.8.3.3.3.4.2.8l-.3 1.3c-.1.4-.4.6-.8.4-2.1-.9-3-3.4-3-6.1 0-4.5 3.8-9.9 11.4-9.9 6.1 0 10.1 4.4 10.1 9.2 0 6.3-3.5 11-8.6 11-1.7 0-3.3-1-3.9-2.1l-1.1 4c-.4 1.4-1.4 3.1-2 4.1.9.3 1.8.4 2.8.4 6.6 0 12-5.4 12-12S21.6 3 15 3z" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <span class="plabel">Pinterest</span>
+    </button>
+
+  </div>
+
+  <p class="section-label">link do vídeo</p>
+  <div class="input-group">
+    <input
+      type="url"
+      class="url-input"
+      id="url-input"
+      placeholder="cole o link do YouTube aqui..."
+      autocomplete="off"
+    />
+    <button class="btn-download" id="btn-dl" onclick="startDownload()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      baixar vídeo
+    </button>
+  </div>
+
+  <div id="progress-wrap">
+    <div class="progress-label">
+      <span id="status-msg">preparando...</span>
+      <span id="pct-label">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="bar-fill"></div>
+    </div>
+  </div>
+
+  <div id="alert-box"></div>
+</div>
+
+<footer>
+  feito com <span>&#9829;</span> por <span>heitor</span> &nbsp;·&nbsp; powered by yt-dlp<br/>
+  use com responsabilidade
+</footer>
+
+<script>
+  // ── CONFIG ── troca pela URL do teu backend no Render
+  const API_BASE = "https://SEU-APP.onrender.com";
+
+  let currentPlatform = "yt";
+
+  function selectPlatform(id, el) {
+    if (el.disabled) return;
+    currentPlatform = id;
+    document.querySelectorAll(".platform-btn:not(.locked)").forEach(b => b.classList.remove("active"));
+    el.classList.add("active");
+
+    const ph = { yt: "cole o link do YouTube aqui..." };
+    document.getElementById("url-input").placeholder = ph[id] || "cole o link aqui...";
+  }
+
+  function setAlert(msg, type) {
+    const box = document.getElementById("alert-box");
+    box.textContent = msg;
+    box.className = type;
+    box.style.display = "block";
+  }
+
+  function clearAlert() {
+    const box = document.getElementById("alert-box");
+    box.style.display = "none";
+    box.className = "";
+  }
+
+  function setProgress(pct, msg) {
+    document.getElementById("bar-fill").style.width = pct + "%";
+    document.getElementById("pct-label").textContent = Math.round(pct) + "%";
+    document.getElementById("status-msg").textContent = msg;
+  }
+
+  async function startDownload() {
+    clearAlert();
+    const url = document.getElementById("url-input").value.trim();
+    if (!url) { setAlert("cole um link primeiro.", "error"); return; }
+
+    const btn = document.getElementById("btn-dl");
+    btn.disabled = true;
+    btn.textContent = "iniciando...";
+
+    const wrap = document.getElementById("progress-wrap");
+    wrap.style.display = "flex";
+    setProgress(0, "enviando link...");
+
+    let jobId;
+    try {
+      const res = await fetch(`${API_BASE}/api/download`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "erro no servidor");
+      const data = await res.json();
+      jobId = data.job_id;
+    } catch (e) {
+      setAlert("erro ao conectar com o servidor: " + e.message, "error");
+      btn.disabled = false;
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> baixar vídeo`;
+      wrap.style.display = "none";
+      return;
+    }
+
+    // polling
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/status/${jobId}`);
+        const job = await res.json();
+
+        if (job.status === "downloading") {
+          setProgress(job.progress, "baixando...");
+          btn.textContent = `${Math.round(job.progress)}%`;
+        } else if (job.status === "done") {
+          clearInterval(interval);
+          setProgress(100, "concluído! iniciando download...");
+          btn.textContent = "pronto!";
+
+          // dispara download
+          const a = document.createElement("a");
+          a.href = `${API_BASE}/api/file/${jobId}`;
+          a.download = job.filename || "video.mp4";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+
+          setAlert(`✓ "${job.filename}" baixado com sucesso.`, "success");
+          setTimeout(reset, 4000);
+        } else if (job.status === "error") {
+          clearInterval(interval);
+          setAlert("erro: " + job.error, "error");
+          reset();
+        }
+      } catch {
+        clearInterval(interval);
+        setAlert("erro de conexão ao verificar status.", "error");
+        reset();
+      }
+    }, 1200);
+  }
+
+  function reset() {
+    const btn = document.getElementById("btn-dl");
+    btn.disabled = false;
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> baixar vídeo`;
+    document.getElementById("progress-wrap").style.display = "none";
+    setProgress(0, "preparando...");
+  }
+
+  // fallback da logo se a imagem não existir
+  document.getElementById("logo-img").onerror = function() {
+    this.style.display = "none";
+    const wrap = this.parentElement;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("width","90"); svg.setAttribute("height","90"); svg.setAttribute("viewBox","0 0 90 90");
+    svg.innerHTML = `<circle cx="45" cy="45" r="45" fill="#16161f"/>
+      <text x="45" y="55" text-anchor="middle" font-size="40" fill="#c0392b" font-family="serif">K</text>`;
+    wrap.insertBefore(svg, wrap.firstChild);
+  };
+</script>
+</body>
+</html>
