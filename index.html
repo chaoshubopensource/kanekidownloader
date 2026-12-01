@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
@@ -39,7 +39,7 @@
     padding: 40px 16px 60px;
   }
 
-  /* ── HEADER ── */
+  /* â”€â”€ HEADER â”€â”€ */
   header {
     display: flex;
     flex-direction: column;
@@ -93,7 +93,7 @@
     text-transform: uppercase;
   }
 
-  /* ── CARD ── */
+  /* â”€â”€ CARD â”€â”€ */
   .card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -103,7 +103,7 @@
     max-width: 560px;
   }
 
-  /* ── PLATFORM SELECTOR ── */
+  /* â”€â”€ PLATFORM SELECTOR â”€â”€ */
   .section-label {
     font-size: 0.72rem;
     letter-spacing: 1.5px;
@@ -187,7 +187,7 @@
     text-transform: uppercase;
   }
 
-  /* ── INPUT ── */
+  /* â”€â”€ INPUT â”€â”€ */
   .input-group {
     display: flex;
     flex-direction: column;
@@ -233,7 +233,7 @@
   .btn-download:active { transform: scale(0.98); }
   .btn-download:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-  /* ── PROGRESS ── */
+  /* â”€â”€ PROGRESS â”€â”€ */
   #progress-wrap {
     display: none;
     flex-direction: column;
@@ -271,7 +271,7 @@
     min-height: 1.2em;
   }
 
-  /* ── ERROR / SUCCESS ── */
+  /* â”€â”€ ERROR / SUCCESS â”€â”€ */
   #alert-box {
     display: none;
     margin-top: 16px;
@@ -284,7 +284,7 @@
   #alert-box.error   { background: rgba(192,57,43,0.12); border-color: var(--accent); color: #e57373; }
   #alert-box.success { background: rgba(39,174,96,0.10); border-color: #27ae60; color: #6fcf97; }
 
-  /* ── FOOTER ── */
+  /* â”€â”€ FOOTER â”€â”€ */
   footer {
     margin-top: 36px;
     font-size: 0.72rem;
@@ -295,7 +295,7 @@
 
   footer span { color: var(--accent); }
 
-  /* ── SVG logos ── */
+  /* â”€â”€ SVG logos â”€â”€ */
   svg { display: block; }
 </style>
 </head>
@@ -307,7 +307,7 @@
     <div class="logo-ring"></div>
   </div>
   <h1>KANEKI DOWNLOADER</h1>
-  <p class="tagline">baixe. consuma. desapareça.</p>
+  <p class="tagline">baixe. consuma. desapareÃ§a.</p>
 </header>
 
 <div class="card">
@@ -315,7 +315,7 @@
 
   <div class="platforms">
 
-    <!-- YouTube — DESBLOQUEADO -->
+    <!-- YouTube â€” DESBLOQUEADO -->
     <button class="platform-btn active" id="btn-yt" onclick="selectPlatform('yt', this)">
       <span class="unlock-badge">ativo</span>
       <div class="icon">
@@ -327,7 +327,7 @@
       <span class="plabel">YouTube</span>
     </button>
 
-    <!-- TikTok — BLOQUEADO -->
+    <!-- TikTok â€” BLOQUEADO -->
     <button class="platform-btn locked" id="btn-tiktok" disabled>
       <span class="lock-badge">em breve</span>
       <div class="icon">
@@ -339,7 +339,7 @@
       <span class="plabel">TikTok</span>
     </button>
 
-    <!-- Pinterest — BLOQUEADO -->
+    <!-- Pinterest â€” BLOQUEADO -->
     <button class="platform-btn locked" id="btn-pinterest" disabled>
       <span class="lock-badge">em breve</span>
       <div class="icon">
@@ -353,7 +353,7 @@
 
   </div>
 
-  <p class="section-label">link do vídeo</p>
+  <p class="section-label">link do vÃ­deo</p>
   <div class="input-group">
     <input
       type="url"
@@ -368,7 +368,7 @@
         <polyline points="7 10 12 15 17 10"/>
         <line x1="12" y1="15" x2="12" y2="3"/>
       </svg>
-      baixar vídeo
+      baixar vÃ­deo
     </button>
   </div>
 
@@ -386,13 +386,13 @@
 </div>
 
 <footer>
-  feito com <span>&#9829;</span> por <span>heitor</span> &nbsp;·&nbsp; powered by yt-dlp<br/>
+  feito com <span>&#9829;</span> por <span>heitor</span> &nbsp;Â·&nbsp; powered by yt-dlp<br/>
   use com responsabilidade
 </footer>
 
 <script>
-  // ── CONFIG ── troca pela URL do teu backend no Render
-  const API_BASE = "https://SEU-APP.onrender.com";
+  // â”€â”€ CONFIG â”€â”€ troca pela URL do teu backend no Render
+  const API_BASE = "https://kanekidownloader.onrender.com";
 
   let currentPlatform = "yt";
 
@@ -451,7 +451,7 @@
     } catch (e) {
       setAlert("erro ao conectar com o servidor: " + e.message, "error");
       btn.disabled = false;
-      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> baixar vídeo`;
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> baixar vÃ­deo`;
       wrap.style.display = "none";
       return;
     }
@@ -467,7 +467,7 @@
           btn.textContent = `${Math.round(job.progress)}%`;
         } else if (job.status === "done") {
           clearInterval(interval);
-          setProgress(100, "concluído! iniciando download...");
+          setProgress(100, "concluÃ­do! iniciando download...");
           btn.textContent = "pronto!";
 
           // dispara download
@@ -478,7 +478,7 @@
           a.click();
           document.body.removeChild(a);
 
-          setAlert(`✓ "${job.filename}" baixado com sucesso.`, "success");
+          setAlert(`âœ“ "${job.filename}" baixado com sucesso.`, "success");
           setTimeout(reset, 4000);
         } else if (job.status === "error") {
           clearInterval(interval);
@@ -487,7 +487,7 @@
         }
       } catch {
         clearInterval(interval);
-        setAlert("erro de conexão ao verificar status.", "error");
+        setAlert("erro de conexÃ£o ao verificar status.", "error");
         reset();
       }
     }, 1200);
@@ -496,12 +496,12 @@
   function reset() {
     const btn = document.getElementById("btn-dl");
     btn.disabled = false;
-    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> baixar vídeo`;
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> baixar vÃ­deo`;
     document.getElementById("progress-wrap").style.display = "none";
     setProgress(0, "preparando...");
   }
 
-  // fallback da logo se a imagem não existir
+  // fallback da logo se a imagem nÃ£o existir
   document.getElementById("logo-img").onerror = function() {
     this.style.display = "none";
     const wrap = this.parentElement;
@@ -514,3 +514,4 @@
 </script>
 </body>
 </html>
+
