@@ -16,11 +16,10 @@ CORS(app)
 DOWNLOAD_DIR = "/tmp/kaneki_downloads"
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
-jobs = {}  # job_id -> { status, progress, file_path, filename, error }
+jobs = {}
 
 
 def get_cookie_file():
-    """Cria arquivo temporario de cookies a partir da env YOUTUBE_COOKIES."""
     cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()
     if not cookies:
         return None
@@ -65,6 +64,19 @@ def run_download(job_id: str, url: str):
         "noplaylist": True,
         "quiet": True,
         "progress_hooks": [hook],
+        # bypass bot-check em datacenter
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["web_creator", "ios"],
+            }
+        },
+        "http_headers": {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/120.0.0.0 Safari/537.36"
+            ),
+        },
     }
 
     if cookie_file:
