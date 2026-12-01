@@ -1,11 +1,12 @@
 # language: Python 3.10+, file: app.py, target: Render (gunicorn)
-# requer: pip install flask yt-dlp gunicorn
+# requer: pip install flask flask-cors yt-dlp gunicorn
 
 import os
 import uuid
 import threading
 import time
-from flask import Flask, request, jsonify, send_file, after_this_request
+import tempfile
+from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 import yt_dlp
 
@@ -18,8 +19,21 @@ os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 jobs = {}  # job_id -> { status, progress, file_path, filename, error }
 
 
+def get_cookie_file():
+    """Cria arquivo temporario de cookies a partir da env YOUTUBE_COOKIES."""
+    cookies = os.environ.get("YOUTUBE_COOKIES", "").strip()
+    if not cookies:
+        return None
+    tmp = tempfile.NamedTemporaryFile(
+        mode="w", suffix=".txt", delete=False, prefix="yt_cookies_"
+    )
+    tmp.write(cookies)
+    tmp.flush()
+    tmp.close()
+    return tmp.name
+
+
 def cleanup_file(path: str, delay: int = 120):
-    """Remove o arquivo após delay segundos."""
     def _rm():
         time.sleep(delay)
         try:
@@ -32,6 +46,7 @@ def cleanup_file(path: str, delay: int = 120):
 def run_download(job_id: str, url: str):
     job = jobs[job_id]
     out_tmpl = os.path.join(DOWNLOAD_DIR, f"{job_id}_%(title)s.%(ext)s")
+    cookie_file = get_cookie_file()
 
     def hook(d):
         if d["status"] == "downloading":
@@ -42,7 +57,6 @@ def run_download(job_id: str, url: str):
                 pass
         elif d["status"] == "finished":
             job["progress"] = 99
-            job["file_path"] = d["filename"]
 
     ydl_opts = {
         "format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
@@ -53,13 +67,14 @@ def run_download(job_id: str, url: str):
         "progress_hooks": [hook],
     }
 
+    if cookie_file:
+        ydl_opts["cookiefile"] = cookie_file
+
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=True)
-            # após merge o arquivo final pode ter extensão diferente
             final = ydl.prepare_filename(info)
             if not os.path.exists(final):
-                # tenta encontrar o mp4 gerado
                 base = os.path.splitext(final)[0]
                 for ext in [".mp4", ".mkv", ".webm"]:
                     candidate = base + ext
@@ -73,6 +88,12 @@ def run_download(job_id: str, url: str):
     except Exception as e:
         job["status"] = "error"
         job["error"] = str(e)
+    finally:
+        if cookie_file:
+            try:
+                os.remove(cookie_file)
+            except Exception:
+                pass
 
 
 @app.route("/api/download", methods=["POST"])
@@ -80,7 +101,7 @@ def start_download():
     data = request.get_json(silent=True) or {}
     url = data.get("url", "").strip()
     if not url:
-        return jsonify({"error": "url obrigatória"}), 400
+        return jsonify({"error": "url obrigatoria"}), 400
 
     job_id = str(uuid.uuid4())
     jobs[job_id] = {
@@ -99,7 +120,7 @@ def start_download():
 def job_status(job_id):
     job = jobs.get(job_id)
     if not job:
-        return jsonify({"error": "job não encontrado"}), 404
+        return jsonify({"error": "job nao encontrado"}), 404
     return jsonify({
         "status": job["status"],
         "progress": job["progress"],
@@ -112,22 +133,22 @@ def job_status(job_id):
 def serve_file(job_id):
     job = jobs.get(job_id)
     if not job or job["status"] != "done":
-        return jsonify({"error": "arquivo não disponível"}), 404
+        return jsonify({"error": "arquivo nao disponivel"}), 404
 
     path = job["file_path"]
     fname = job["filename"] or "video.mp4"
 
     if not os.path.exists(path):
-        return jsonify({"error": "arquivo não encontrado no servidor"}), 404
+        return jsonify({"error": "arquivo nao encontrado no servidor"}), 404
 
     cleanup_file(path, delay=120)
-
     return send_file(path, as_attachment=True, download_name=fname)
 
 
 @app.route("/health")
 def health():
-    return jsonify({"ok": True})
+    has_cookies = bool(os.environ.get("YOUTUBE_COOKIES", "").strip())
+    return jsonify({"ok": True, "cookies": has_cookies})
 
 
 if __name__ == "__main__":
